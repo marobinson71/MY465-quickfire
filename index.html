@@ -128,10 +128,16 @@ const st=id=>ITEMS[id]||{};
 const isM=id=>st(id).st==="mastered";
 function levelStats(t,l){const qs=BANK.filter(q=>q.t===t&&q.l===l);const m=qs.filter(q=>isM(q.id)).length;const seen=qs.filter(q=>st(q.id).seen).length;return{n:qs.length,m,seen,learning:seen-m}}
 function unlocked(t){return META.unlocked[t]||1}
-function checkUnlocks(){const ups=[];for(const t in TRACKS){let u=unlocked(t);while(u<4){const s=levelStats(t,u);if(s.n&&s.m/s.n>=UNLOCK)u++;else break}if(u>unlocked(t)){ups.push(`${TRACKS[t].split(" ")[0]}: Level ${u} (${LEVELS[u-1]}) unlocked`);META.unlocked[t]=u}}if(ups.length)persistMeta();return ups}
+function levelPass(rs){const n=rs.length;if(!n)return false;const clean=rs.filter(r=>r==="clean").length,hint=rs.filter(r=>r==="hint").length;return clean/n>=0.9||(clean/n>=0.8&&clean+hint===n)}
+function checkUnlocks(res){const ups=[];for(const t in TRACKS){let u=unlocked(t);while(u<4){const lvQs=BANK.filter(q=>q.t===t&&q.l===u);
+    const inRound=(res||[]).filter(r=>r.q.t===t&&r.q.l===u).map(r=>r.ok?(r.hints?"hint":"clean"):"wrong");
+    const roundPass=inRound.length>=5&&levelPass(inRound);
+    const latest=lvQs.map(q=>st(q.id).lr).filter(Boolean);const levelPassAll=latest.length===lvQs.length&&levelPass(latest);
+    if(roundPass||levelPassAll){u++;res=null}else break}
+  if(u>unlocked(t)){ups.push(`${TRACKS[t].split(" ")[0]}: Level ${u} (${LEVELS[u-1]}) unlocked`);META.unlocked[t]=u}}if(ups.length)persistMeta();return ups}
 function record(q,correct,hints,chosen){
   const s={seen:0,wrong:0,hint:0,good:0,...st(q.id),t:q.t,l:q.l};
-  s.seen++;s.last=Date.now();
+  s.seen++;s.last=Date.now();s.lr=!correct?"wrong":hints?"hint":"clean";
   if(!correct||hints>0){s.good=0;s.st="learning";s.redo=true;if(!correct)s.wrong++;if(hints)s.hint++}
   else{if(s.gd!==today()){s.good++;s.gd=today()}s.redo=false;s.st=s.good>=2?"mastered":"learning"}
   ITEMS[q.id]=s;persistItem(q.id);
@@ -165,7 +171,7 @@ function renderHome(){
     <button data-play="${t}">Play ${esc(TRACKS[t].split(" ")[0])}</button></section>`}).join("")}
   <div class="btns"><button data-play="mixed">Mixed round</button><button class="ghost" data-play="weak" ${redo||BANK.some(q=>st(q.id).wrong)?"":"disabled"}>Weak spots${redo?` (${redo})`:""}</button></div>
   <div class="btns" style="margin-top:10px"><button class="ghost" data-go="progress">Progress</button><button class="ghost" data-go="errors">Error log</button></div>
-  <p class="meta" style="margin-top:18px">A question counts as mastered when you get it right without a hint on two different days. A level unlocks when ${UNLOCK*100}% of the level below is mastered. About three questions in each round go back over earlier levels, mastered questions and anything you recently missed.</p>
+  <p class="meta" style="margin-top:18px">A question counts as mastered when you get it right without a hint on two different days. The next level unlocks when you get 90% of a round's questions at your level right without hints, or 80% without hints and the rest right with a hint. About three questions in each round go back over earlier levels, mastered questions and anything you recently missed.</p>
   <p class="meta">An unofficial revision aid made by a fellow MY465 student. It is not produced or endorsed by LSE; check anything doubtful against the course materials.</p></div>`;
 }
 function start(kind){
@@ -203,7 +209,7 @@ function answer(oi){
   $("#next").focus();
 }
 function renderResults(){
-  view="results";const ups=checkUnlocks();const score=cur.res.filter(r=>r.ok).length,hints=cur.res.reduce((a,r)=>a+r.hints,0);
+  view="results";const ups=checkUnlocks(cur.res);const score=cur.res.filter(r=>r.ok).length,hints=cur.res.reduce((a,r)=>a+r.hints,0);
   const miss=cur.res.filter(r=>!r.ok||r.hints);
   app.innerHTML=`<div class="up"><div class="card paper"><p class="meta">Round complete</p><div class="big">${score}<span style="font-size:.45em">/${cur.qs.length}</span></div>
   <p>${hints?`${hints} hint${hints>1?"s":""} used. `:"No hints used. "}${score===cur.qs.length&&!hints?"A clean sheet.":score>=7?"Good round.":"These will come back soon, which is how they stick."}</p>

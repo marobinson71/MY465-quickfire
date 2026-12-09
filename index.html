@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MY465 Quick-Fire: student edition</title>
+<meta name="claude:search" content="A free revision quiz for a university statistics exam. Five-minute rounds of multiple-choice questions on tables and chi-square, linear regression and logistic regression, with levels, a three-step hint ladder, spaced review and an error log. Looks like an exam answer booklet marked in highlighter.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm, encouraging exam coach; plain words, no clutter.
+   IDEA: an exam answer booklet: ruled paper, a margin line, marks in highlighter and red pen.
+   PICTURE: the question card itself, large, with a tally of ten boxes like an exam mark grid.
+   COLOUR and TYPE: paper white, blue-black ink, highlighter yellow accent, marking red and green; Space Grotesk headings, Atkinson Hyperlegible text.
+   LAYOUT: one narrow column (max 680px), thumb-reachable buttons, stacked cards. */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfbf7,#10172a);--card:light-dark(#ffffff,#18223a);--ink:light-dark(#14213d,#e9edf6);--mute:light-dark(#5b6580,#a3adc4);
+--rule:light-dark(#dfe6f2,#2a3756);--hl:#ffe14d;--hlInk:#14213d;--ok:light-dark(#1f7a4a,#5ad19a);--okBg:light-dark(#e6f5ec,#143327);
+--bad:light-dark(#c62828,#ff7b7b);--badBg:light-dark(#fdecec,#3a1a1f);--margin:light-dark(#f2a7a7,#7a3a44)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",system-ui,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,7vw,44px)}h2{font-size:24px}h3{font-size:18px}
+.wrap{max-width:680px;margin:0 auto;padding:20px 16px 64px}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
+.chip{font-size:13px;color:var(--mute);border:1px solid var(--rule);border-radius:99px;padding:3px 10px;white-space:nowrap}
+.sub{color:var(--mute);margin:6px 0 20px}
+mark{background:var(--hl);color:var(--hlInk);padding:0 4px;border-radius:3px}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:18px;margin:14px 0;position:relative}
+.paper{background:var(--card) repeating-linear-gradient(transparent 0 31px,var(--rule) 31px 32px);border-left:4px solid var(--margin)}
+.track{display:grid;gap:10px}
+.track .row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.lv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.lv div{border:1px solid var(--rule);border-radius:8px;padding:6px;font-size:13px;color:var(--mute);text-align:center;position:relative;overflow:hidden}
+.lv div i{position:absolute;inset:auto 0 0 0;height:5px;background:var(--hl)}
+.lv div.on{color:var(--ink);border-color:var(--ink)}
+.lv div.lock{opacity:.45}
+button{font:inherit;font-weight:700;min-height:48px;border-radius:12px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);padding:10px 16px;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink)}
+button.link{border:0;background:none;color:var(--mute);min-height:44px;padding:6px 8px;font-weight:400;text-decoration:underline}
+button:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+.btns{display:flex;gap:10px;flex-wrap:wrap}.btns>*{flex:1 1 140px}
+.tally{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;margin:4px 0 14px}
+.tally span{height:12px;border:1.5px solid var(--ink);border-radius:3px}
+.tally .ok{background:var(--ok);border-color:var(--ok)}.tally .bad{background:var(--bad);border-color:var(--bad)}.tally .now{background:var(--hl)}
+.tags{display:flex;gap:6px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-bottom:10px}
+.tags span{border:1px solid var(--rule);border-radius:6px;padding:1px 8px}
+.qtext{font-size:20px;line-height:1.45;margin:0 0 16px}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;background:var(--card);color:var(--ink);border:2px solid var(--rule);font-weight:400;display:flex;gap:10px;align-items:flex-start;padding:12px 14px}
+.opt b{font-family:"Space Grotesk";min-width:1.4em}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt.right{border-color:var(--ok);background:var(--okBg)}.opt.wrong{border-color:var(--bad);background:var(--badBg)}
+.opt:disabled{opacity:1}
+.hint{background:color-mix(in srgb,var(--hl) 28%,var(--card));border-radius:10px;padding:10px 12px;margin:10px 0 0;font-size:16px}
+.hint small{display:block;font-weight:700;font-size:13px;color:var(--mute)}
+.why{border-radius:10px;padding:12px 14px;margin-top:14px}
+.why.ok{background:var(--okBg)}.why.bad{background:var(--badBg)}
+.why p{margin:6px 0}
+.big{font-family:"Space Grotesk";font-size:clamp(56px,16vw,88px);line-height:1;font-weight:700}
+.list{list-style:none;padding:0;margin:0}
+.list li{border-top:1px solid var(--rule);padding:12px 0}
+.list li:first-child{border-top:0}
+.meta{font-size:13px;color:var(--mute)}
+.bar{height:10px;border-radius:99px;background:var(--rule);overflow:hidden}.bar i{display:block;height:100%;background:var(--ok)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+.toast.show{opacity:1}
+select{font:inherit;min-height:44px;border-radius:10px;border:2px solid var(--rule);background:var(--card);color:var(--ink);padding:6px 10px}
+.up{animation:up .35s ease-out}@keyframes up{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.up{animation:none}.toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top"><h3 id="brand">MY465 Quick-Fire <span class="meta">student edition</span></h3><span class="chip" id="sync">Saved in this browser</span></header>
+  <main id="app"><p class="sub">Loading questions…</p></main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+const TRACKS={q1:"Q1 Tables, χ², t-test, ANOVA",q2:"Q2 Linear regression",q3:"Q3 Logistic regression"};
+const LEVELS=["Foundations","Exam wording","Reading output","Exam-ready"];
+const STYLE={concept:"Concept",wording:"Exam wording",formula:"Formula / Casio"};
+const TRAPS={"Ha":"Forgetting Hₐ","df":"Degrees of freedom","evidence-wording":"'Strong evidence' wording","gap-size":"Quoting gaps and trends","causation":"Association ≠ causation","small-n":"Small-group caveats","ci-meaning":"What a CI means","sig-ladder":"Significance ladder","sign":"Signs and direction"};
+const EXAM=new Date(2027,0,4);const UNLOCK=0.6,ROUND=10;
+const $=s=>document.querySelector(s);const app=$("#app");
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("show"),2200)}
+function setSync(t){$("#sync").textContent=t}
+
+let BANK=[],ITEMS={},META={unlocked:{q1:1,q2:1,q3:1}},db=null,mode="local";
+
+/* ---------- storage: claude.ai db (syncs across devices), local fallback ---------- */
+const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const P={meta:"quiz/progress",items:"quiz/progress/items",errors:"quiz/progress/errors",flags:"quiz/progress/flags"};
+const queue={};async function save(path,data){ // one write at a time per doc
+  if(mode!=="db"){return}
+  const prev=queue[path]||Promise.resolve();
+  const next=prev.then(()=>db.doc(path).set(data)).catch(e=>{setSync(e&&e.code==="quota_exceeded"?"Storage full":"Not saved: offline?")});
+  queue[path]=next;setSync("Saving…");await next;if(queue[path]===next)setSync("Synced");
+}
+async function addDoc(col,data){if(mode==="db"){try{await db.collection(col).add(data);setSync("Synced")}catch(e){setSync("Not saved: offline?")}}else{const k="my465:"+col;const a=LS.get(k,[]);a.push(data);LS.set(k,a)}}
+function persistItem(id){ITEMS[id].day=today();if(mode==="db")save(P.items+"/"+id,ITEMS[id]);else LS.set("my465:items",ITEMS)}
+function persistMeta(){if(mode==="db")save(P.meta,META);else LS.set("my465:meta",META)}
+async function connect(){
+  let ready=false;const timer=setTimeout(()=>{if(!ready)useLocal("Saved on this device only")},10000);
+  try{
+    db=await window.claude?.use?.("db");
+    if(!db){clearTimeout(timer);return useLocal("Saved on this device only")}
+    const [ms,is]=await Promise.all([db.doc(P.meta).get(),db.collection(P.items).get()]);
+    ready=true;clearTimeout(timer);mode="db";
+    if(ms.exists){const m=ms.data();META={...META,...m,unlocked:{...META.unlocked,...(m.unlocked||{})}}}
+    is.docs.forEach(d=>{ITEMS[d.id]={...d.data()}});
+    setSync(ms.metadata.fromCache?"Synced (cached)":"Synced");
+    db.collection(P.items).onSnapshot(s=>{if(s.metadata.fromCache)return;s.docs.forEach(d=>{if(!cur||!cur.ids.includes(d.id))ITEMS[d.id]={...d.data()}})},()=>{});
+  }catch(e){clearTimeout(timer);useLocal("Saved on this device only")}
+  if(view==="home")renderHome();
+}
+function useLocal(msg){if(mode==="db")return;mode="local";ITEMS=LS.get("my465:items",{});META={...META,...LS.get("my465:meta",{})};setSync(msg);if(view==="home")renderHome()}
+
+/* ---------- learning model ---------- */
+const st=id=>ITEMS[id]||{};
+const isM=id=>st(id).st==="mastered";
+function levelStats(t,l){const qs=BANK.filter(q=>q.t===t&&q.l===l);const m=qs.filter(q=>isM(q.id)).length;const seen=qs.filter(q=>st(q.id).seen).length;return{n:qs.length,m,seen,learning:seen-m}}
+function unlocked(t){return META.unlocked[t]||1}
+function checkUnlocks(){const ups=[];for(const t in TRACKS){let u=unlocked(t);while(u<4){const s=levelStats(t,u);if(s.n&&s.m/s.n>=UNLOCK)u++;else break}if(u>unlocked(t)){ups.push(`${TRACKS[t].split(" ")[0]}: Level ${u} (${LEVELS[u-1]}) unlocked`);META.unlocked[t]=u}}if(ups.length)persistMeta();return ups}
+function record(q,correct,hints,chosen){
+  const s={seen:0,wrong:0,hint:0,good:0,...st(q.id),t:q.t,l:q.l};
+  s.seen++;s.last=Date.now();
+  if(!correct||hints>0){s.good=0;s.st="learning";s.redo=true;if(!correct)s.wrong++;if(hints)s.hint++}
+  else{if(s.gd!==today()){s.good++;s.gd=today()}s.redo=false;s.st=s.good>=2?"mastered":"learning"}
+  ITEMS[q.id]=s;persistItem(q.id);
+  if(!correct||hints>0)addDoc(P.errors,{ts:Date.now(),day:today(),qid:q.id,track:q.t,level:q.l,concept:q.c,trap:q.k||"",kind:!correct?(hints?"wrong after hints":"wrong"):"right with hints",hints,chosen:correct?"":chosen,correct:q.o[0],question:q.q});
+}
+function pick(tracks,weak){
+  const pool=BANK.filter(q=>tracks.includes(q.t)&&q.l<=unlocked(q.t));const used=new Set();const out=[];
+  const take=(arr,n)=>{for(const q of arr){if(out.length>=ROUND||n<=0)break;if(!used.has(q.id)){used.add(q.id);out.push(q);n--}}};
+  const byLast=(a,b)=>(st(a.id).last||0)-(st(b.id).last||0);
+  if(weak){const w=BANK.filter(q=>st(q.id).redo||st(q.id).wrong).sort((a,b)=>(st(b.id).wrong||0)-(st(a.id).wrong||0)||byLast(a,b));take(w,ROUND);return shuffle(out)}
+  take(pool.filter(q=>st(q.id).redo).sort(byLast),3);
+  const review=pool.filter(q=>isM(q.id)||q.l<unlocked(q.t));
+  if(review.length)take(shuffle(review).sort(byLast),3);
+  const fresh=pool.filter(q=>q.l===unlocked(q.t)&&!isM(q.id)).map(q=>({q,r:(st(q.id).seen?1:0)+Math.random()*0.9-(q.k?0.25:0)})).sort((a,b)=>a.r-b.r).map(x=>x.q);
+  if(tracks.length>1){const by={};fresh.forEach(q=>(by[q.t]=by[q.t]||[]).push(q));const rr=[];let i=0;while(rr.length<fresh.length){for(const t of tracks){if(by[t]&&by[t][i])rr.push(by[t][i])}i++}take(rr,ROUND)}else take(fresh,ROUND);
+  take(shuffle(pool).sort(byLast),ROUND);
+  return shuffle(out);
+}
+
+/* ---------- views ---------- */
+let view="home",cur=null;
+function daysLeft(){return Math.max(0,Math.ceil((EXAM-new Date())/864e5))}
+function renderHome(){
+  view="home";cur=null;
+  const total=BANK.length,m=BANK.filter(q=>isM(q.id)).length,redo=BANK.filter(q=>st(q.id).redo).length;
+  app.innerHTML=`<div class="up"><h1>Five minutes, <mark>ten questions</mark>.</h1>
+  <p class="sub">${m} of ${total} questions mastered. Your progress is saved in this browser on this device only.</p>
+  ${Object.keys(TRACKS).map(t=>{const u=unlocked(t);return `<section class="card paper track">
+    <div class="row"><h2>${esc(TRACKS[t])}</h2><span class="meta">Level ${u}: ${esc(LEVELS[u-1])}</span></div>
+    <div class="lv">${[1,2,3,4].map(l=>{const s=levelStats(t,l);const pct=s.n?Math.round(100*s.m/s.n):0;return `<div class="${l<=u?"on":"lock"}" title="${s.m} of ${s.n} mastered">L${l} ${l<=u?pct+"%":"locked"}<i style="width:${pct}%"></i></div>`}).join("")}</div>
+    <button data-play="${t}">Play ${esc(TRACKS[t].split(" ")[0])}</button></section>`}).join("")}
+  <div class="btns"><button data-play="mixed">Mixed round</button><button class="ghost" data-play="weak" ${redo||BANK.some(q=>st(q.id).wrong)?"":"disabled"}>Weak spots${redo?` (${redo})`:""}</button></div>
+  <div class="btns" style="margin-top:10px"><button class="ghost" data-go="progress">Progress</button><button class="ghost" data-go="errors">Error log</button></div>
+  <p class="meta" style="margin-top:18px">A question counts as mastered when you get it right without a hint on two different days. A level unlocks when ${UNLOCK*100}% of the level below is mastered. About three questions in each round go back over earlier levels, mastered questions and anything you recently missed.</p>
+  <p class="meta">An unofficial revision aid made by a fellow MY465 student. It is not produced or endorsed by LSE; check anything doubtful against the course materials.</p></div>`;
+}
+function start(kind){
+  const tracks=kind==="mixed"||kind==="weak"?Object.keys(TRACKS):[kind];
+  const qs=pick(tracks,kind==="weak");
+  if(!qs.length){toast("Nothing to practise there yet");return}
+  cur={kind,qs,ids:qs.map(q=>q.id),i:0,res:[],before:JSON.stringify(META.unlocked)};renderQ();
+}
+function renderQ(){
+  view="round";const q=cur.qs[cur.i];cur.hints=0;cur.done=false;
+  cur.order=shuffle([0,1,2,3]);
+  app.innerHTML=`<div class="up"><div class="tally">${cur.qs.map((_,i)=>`<span class="${i<cur.i?(cur.res[i].ok?"ok":"bad"):i===cur.i?"now":""}"></span>`).join("")}</div>
+  <div class="card"><div class="tags"><span>${esc(q.t.toUpperCase())} · L${q.l}</span><span>${esc(STYLE[q.s])}</span><span>${esc(q.c)}</span></div>
+  <p class="qtext">${esc(q.q)}</p>
+  <div class="opts">${cur.order.map((oi,n)=>`<button class="opt" data-o="${oi}"><b>${"ABCD"[n]}</b><span>${esc(q.o[oi])}</span></button>`).join("")}</div>
+  <div id="hints"></div><div id="why"></div>
+  <div class="btns" style="margin-top:14px"><button class="ghost" id="hintBtn">Hint (1 of 3)</button></div></div>
+  <div class="btns"><button class="link" data-go="home">Quit round</button></div></div>`;
+}
+function showHint(){
+  const q=cur.qs[cur.i];if(cur.done||cur.hints>=3)return;
+  const labels=["Nudge","Key rule","First step"];
+  const d=document.createElement("div");d.className="hint";d.innerHTML=`<small>${labels[cur.hints]}</small>`;d.append(document.createTextNode(q.h[cur.hints]));$("#hints").append(d);
+  cur.hints++;const b=$("#hintBtn");if(cur.hints>=3){b.textContent="No more hints";b.disabled=true}else b.textContent=`Hint (${cur.hints+1} of 3)`;
+}
+function answer(oi){
+  if(cur.done)return;cur.done=true;const q=cur.qs[cur.i];const ok=oi===0;
+  document.querySelectorAll(".opt").forEach(b=>{b.disabled=true;const o=+b.dataset.o;if(o===0)b.classList.add("right");else if(o===oi)b.classList.add("wrong")});
+  record(q,ok,cur.hints,q.o[oi]);cur.res.push({q,ok,hints:cur.hints});
+  const hb=$("#hintBtn");hb.remove();
+  const w=$("#why");w.className="why "+(ok&&!cur.hints?"ok":ok?"ok":"bad");
+  w.innerHTML=`<strong>${ok?(cur.hints?"Right, with a hint. It will come back to be mastered.":"Right."):"Not this time."}</strong><p></p>${ok?"":"<p></p>"}
+  <div class="btns" style="margin-top:8px"><button id="next">${cur.i+1<cur.qs.length?"Next question":"See results"}</button></div>`;
+  const ps=w.querySelectorAll("p");ps[0].textContent="Why it's right: "+q.e;if(!ok)ps[1].textContent="Why your choice was wrong: "+q.w[oi-1];
+  $("#next").focus();
+}
+function renderResults(){
+  view="results";const ups=checkUnlocks();const score=cur.res.filter(r=>r.ok).length,hints=cur.res.reduce((a,r)=>a+r.hints,0);
+  const miss=cur.res.filter(r=>!r.ok||r.hints);
+  app.innerHTML=`<div class="up"><div class="card paper"><p class="meta">Round complete</p><div class="big">${score}<span style="font-size:.45em">/${cur.qs.length}</span></div>
+  <p>${hints?`${hints} hint${hints>1?"s":""} used. `:"No hints used. "}${score===cur.qs.length&&!hints?"A clean sheet.":score>=7?"Good round.":"These will come back soon, which is how they stick."}</p>
+  ${ups.map(u=>`<p><mark>${esc(u)}</mark></p>`).join("")}</div>
+  ${miss.length?`<div class="card"><h3>To revisit</h3><ul class="list">${miss.map(r=>`<li><strong>${esc(r.q.c)}</strong>${r.q.k?` <span class="meta">· ${esc(TRAPS[r.q.k])}</span>`:""}<div class="meta">${esc(r.q.q)}</div><div>Answer: ${esc(r.q.o[0])}</div></li>`).join("")}</ul></div>`:""}
+  <div class="btns"><button data-play="${esc(cur.kind)}">Play again</button><button class="ghost" data-go="home">Home</button></div></div>`;
+}
+function renderProgress(){
+  view="progress";
+  const trap={};BANK.forEach(q=>{if(!q.k)return;const s=st(q.id);const a=trap[q.k]||(trap[q.k]={n:0,m:0,err:0});a.n++;if(isM(q.id))a.m++;a.err+=(s.wrong||0)+(s.hint||0)});
+  app.innerHTML=`<div class="up"><h1>Progress</h1><p class="sub">Mastered = right without a hint on two different days.</p>
+  ${Object.keys(TRACKS).map(t=>`<div class="card"><h3>${esc(TRACKS[t])}</h3><div class="grid2" style="margin-top:10px">${[1,2,3,4].map(l=>{const s=levelStats(t,l);return `<div><div class="meta">L${l} ${esc(LEVELS[l-1])}${l>unlocked(t)?" (locked)":""}</div><div class="bar"><i style="width:${s.n?100*s.m/s.n:0}%"></i></div></div><div class="meta">${s.m}/${s.n} · ${s.learning} learning</div>`}).join("")}</div></div>`).join("")}
+  <div class="card"><h3>Your weak spots</h3><div class="grid2" style="margin-top:10px">${Object.entries(trap).sort((a,b)=>b[1].err-a[1].err).map(([k,a])=>`<div><div>${esc(TRAPS[k])}</div><div class="bar"><i style="width:${100*a.m/a.n}%"></i></div></div><div class="meta">${a.m}/${a.n} mastered · ${a.err} slips</div>`).join("")}</div></div>
+  <button class="ghost" data-go="home" style="width:100%">Home</button></div>`;
+}
+async function renderErrors(){
+  view="errors";app.innerHTML=`<div class="up"><h1>Error log</h1><p class="sub">Every wrong answer or hint, newest first. Saved in this browser only. Use Copy as text to keep a record or move it into your notes.</p><div id="el" class="card"><p class="meta">Loading…</p></div><button class="ghost" data-go="home" style="width:100%">Home</button></div>`;
+  let rows=[];
+  if(mode==="db"){try{const s=await db.collection(P.errors).orderBy("ts","desc").limit(300).get();rows=s.docs.map(d=>d.data())}catch(e){}}
+  else rows=LS.get("my465:"+P.errors,[]).slice().reverse();
+  if(view!=="errors")return;
+  const el=$("#el");
+  if(!rows.length){el.innerHTML=`<p>No errors yet. Play a round and anything you miss, or need a hint for, appears here.</p>`;return}
+  const filt=$("#el");const draw=f=>{const r=rows.filter(x=>!f||x.track===f);
+    filt.innerHTML=`<div class="btns" style="margin-bottom:10px"><select id="ef"><option value="">All tracks</option>${Object.keys(TRACKS).map(t=>`<option value="${t}" ${f===t?"selected":""}>${esc(TRACKS[t])}</option>`).join("")}</select><button class="ghost" id="copy">Copy as text</button></div>
+    <ul class="list">${r.map(x=>`<li><div class="meta">${esc(x.day)} · ${esc(String(x.track).toUpperCase())} L${esc(x.level)} · ${esc(x.kind)}${x.trap?" · "+esc(TRAPS[x.trap]||x.trap):""}</div><strong>${esc(x.concept)}</strong><div>${esc(x.question)}</div>${x.chosen?`<div class="meta">You chose: ${esc(x.chosen)}</div>`:""}<div class="meta">Answer: ${esc(x.correct)}</div></li>`).join("")}</ul>`;
+    $("#ef").onchange=e=>draw(e.target.value);
+    $("#copy").onclick=async()=>{const txt=r.map(x=>[x.day,String(x.track).toUpperCase()+" L"+x.level,x.kind,x.concept,TRAPS[x.trap]||"",x.question,"Chose: "+(x.chosen||"(right)"),"Answer: "+x.correct].join(" | ")).join("\n");try{await navigator.clipboard.writeText(txt);toast("Copied "+r.length+" rows")}catch(e){toast("Copy was blocked here")}}};
+  draw("");
+}
+async function flag(){const q=cur.qs[cur.i];await addDoc(P.flags,{ts:Date.now(),day:today(),qid:q.id,question:q.q});toast("Flagged. Claude will check it at your next review.");const f=$("#flag");if(f){f.disabled=true;f.textContent="Flagged"}}
+
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.play)start(b.dataset.play);
+  else if(b.dataset.go==="home")renderHome();
+  else if(b.dataset.go==="progress")renderProgress();
+  else if(b.dataset.go==="errors")renderErrors();
+  else if(b.classList.contains("opt"))answer(+b.dataset.o);
+  else if(b.id==="hintBtn")showHint();
+  else if(b.id==="next"){cur.i++;if(cur.i<cur.qs.length)renderQ();else renderResults()}
+  else if(b.id==="flag")flag();
+});
+document.addEventListener("keydown",e=>{if(view!=="round"||!cur)return;const k=e.key.toUpperCase();const n="ABCD".indexOf(k);if(n>=0&&!cur.done){answer(cur.order[n])}else if(k==="H")showHint();else if(e.key==="Enter"&&cur.done)$("#next")?.click()});
+
+fetch("bank.json").then(r=>r.json()).then(b=>{BANK=b;useLocal("Saved in this browser");renderHome()}).catch(()=>{app.innerHTML=`<p>Couldn't load the questions. Please reload the page.</p>`});
+}
+</script>
+</body>
+</html>

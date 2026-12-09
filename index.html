@@ -167,7 +167,7 @@ function renderHome(){
   <p class="sub">${m} of ${total} questions mastered. Your progress is saved in this browser on this device only.</p>
   ${Object.keys(TRACKS).map(t=>{const u=unlocked(t);return `<section class="card paper track">
     <div class="row"><h2>${esc(TRACKS[t])}</h2><span class="meta">Level ${u}: ${esc(LEVELS[u-1])}</span></div>
-    <div class="lv">${[1,2,3,4].map(l=>{const s=levelStats(t,l);const lp=((META.last||{})[t]||{})[l];const has=typeof lp==="number";return `<div class="${l<=u?"on":"lock"}" title="Last round at this level: ${has?lp+"% right":"not played yet"}. ${s.m} of ${s.n} mastered.">L${l} ${l>u?"locked":has?lp+"%":"–"}<i style="width:${has&&l<=u?lp:0}%"></i></div>`}).join("")}</div>
+    <div class="lv">${[1,2,3,4].map(l=>{const s=levelStats(t,l);const lp=((META.last||{})[t]||{})[l];const has=typeof lp==="number";return `<div class="${l<=u?"on":"lock"}" title="Last round at this level: ${has?lp+"% right":"not played yet"}. ${s.m} of ${s.n} mastered.">L${l} ${l>u?"locked":(has?lp:0)+"%"}<i style="width:${has&&l<=u?lp:0}%"></i></div>`}).join("")}</div>
     <button data-play="${t}">Play ${esc(TRACKS[t].split(" ")[0])}</button></section>`}).join("")}
   <div class="btns"><button data-play="mixed">Mixed round</button><button class="ghost" data-play="weak" ${redo||BANK.some(q=>st(q.id).wrong)?"":"disabled"}>Weak spots${redo?` (${redo})`:""}</button></div>
   <div class="btns" style="margin-top:10px"><button class="ghost" data-go="progress">Progress</button><button class="ghost" data-go="errors">Error log</button></div>

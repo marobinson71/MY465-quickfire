@@ -123,6 +123,7 @@ async function connect(){
     if(ms.exists){const m=ms.data();META={...META,...m,unlocked:{...META.unlocked,...(m.unlocked||{})}}}
     is.docs.forEach(d=>{ITEMS[d.id]={...d.data()}});
     setSync(ms.metadata.fromCache?"Synced (cached)":"Synced");
+    db.doc(P.meta).onSnapshot(d=>{if(d.metadata.fromCache||!d.exists)return;const m=d.data();const un={...META.unlocked};for(const t in (m.unlocked||{}))un[t]=Math.max(un[t]||1,m.unlocked[t]);const last={...(META.last||{})};for(const t in (m.last||{}))last[t]={...(last[t]||{}),...m.last[t]};META={...META,unlocked:un,last};if(view==="home")renderHome()},()=>{});
     db.collection(P.items).onSnapshot(s=>{if(s.metadata.fromCache)return;s.docs.forEach(d=>{if(!cur||!cur.ids.includes(d.id))ITEMS[d.id]={...d.data()}})},()=>{});
   }catch(e){clearTimeout(timer);useLocal("Saved on this device only")}
   if(view==="home")renderHome();
@@ -135,9 +136,9 @@ const isM=id=>st(id).st==="mastered";
 function levelStats(t,l){const qs=BANK.filter(q=>q.t===t&&q.l===l);const m=qs.filter(q=>isM(q.id)).length;const seen=qs.filter(q=>st(q.id).seen).length;return{n:qs.length,m,seen,learning:seen-m}}
 function unlocked(t){return META.unlocked[t]||1}
 function levelPass(rs){const n=rs.length;if(!n)return false;const clean=rs.filter(r=>r.ok&&!r.hints).length,right=rs.filter(r=>r.ok).length,taps=rs.reduce((a,r)=>a+(r.hints||0),0);return (taps===0&&right/n>=0.9)||(right===n&&taps<=2)}
-function checkUnlocks(res){const ups=[];for(const t in TRACKS){let u=unlocked(t);while(u<4){const lvQs=BANK.filter(q=>q.t===t&&q.l===u);
-    const inRound=(res||[]).filter(r=>r.q.t===t&&r.q.l===u).map(r=>({ok:r.ok,hints:r.hints}));
-    const roundPass=inRound.length>=5&&levelPass(inRound);
+function checkUnlocks(res,top,weak){const ups=[];for(const t in TRACKS){let u=unlocked(t);while(u<4){const lvQs=BANK.filter(q=>q.t===t&&q.l===u);
+    const trackRes=(res||[]).filter(r=>r.q.t===t).map(r=>({ok:r.ok,hints:r.hints,l:r.q.l}));
+    const roundPass=!weak&&top&&u===top[t]&&trackRes.filter(r=>r.l===u).length>=5&&levelPass(trackRes);
     const latest=lvQs.filter(q=>st(q.id).lr).map(q=>({ok:st(q.id).lr!=="wrong",hints:st(q.id).lh||0}));const levelPassAll=latest.length===lvQs.length&&levelPass(latest);
     if(roundPass||levelPassAll){u++;res=null}else break}
   if(u>unlocked(t)){ups.push(`${TRACKS[t].split(" ")[0]}: Level ${u} (${LEVELS[u-1]}) unlocked`);META.unlocked[t]=u}}if(ups.length)persistMeta();return ups}
@@ -177,14 +178,14 @@ function renderHome(){
     <button data-play="${t}">Play ${esc(TRACKS[t].split(" ")[0])}</button></section>`}).join("")}
   <div class="btns"><button data-play="mixed">Mixed round</button><button class="ghost" data-play="weak" ${redo||BANK.some(q=>st(q.id).wrong)?"":"disabled"}>Weak spots${redo?` (${redo})`:""}</button></div>
   <div class="btns" style="margin-top:10px"><button class="ghost" data-go="progress">Progress</button><button class="ghost" data-go="errors">Error log</button></div>
-  <p class="meta" style="margin-top:18px">The % on each level is your score on that level in your most recent round. A question counts as mastered when you get it right without a hint on two different days. The next level unlocks when you get 90% of a round's questions at your level right with no hints used, or all of them right using no more than 2 hints in total. About three questions in each round go back over earlier levels, mastered questions and anything you recently missed.</p>
+  <p class="meta" style="margin-top:18px">The % on each level is your score in your most recent round at that level. A question counts as mastered when you get it right without a hint on two different days. The next level unlocks when you score 90% or more in a round at your current level with no hints, or 10 out of 10 using no more than 2 hints. Weak-spots rounds don't count towards levels. About three questions in each round go back over earlier levels, mastered questions and anything you recently missed.</p>
   <p class="meta">An unofficial revision aid made by a fellow MY465 student. It is not produced or endorsed by LSE; check anything doubtful against the course materials.</p></div>`;
 }
 function start(kind){
   const tracks=kind==="mixed"||kind==="weak"?Object.keys(TRACKS):[kind];
   const qs=pick(tracks,kind==="weak");
   if(!qs.length){toast("Nothing to practise there yet");return}
-  cur={kind,qs,ids:qs.map(q=>q.id),i:0,res:[],before:JSON.stringify(META.unlocked)};renderQ();
+  cur={kind,qs,ids:qs.map(q=>q.id),i:0,res:[],top:Object.fromEntries(tracks.map(t=>[t,unlocked(t)])),before:JSON.stringify(META.unlocked)};renderQ();
 }
 const TAB=(c,h,r)=>`<div class="xt"><table><caption>${esc(c)}</caption><thead><tr>${h.map(x=>`<th>${esc(x)}</th>`).join("")}</tr></thead><tbody>${r.map(row=>`<tr>${row.map(x=>`<td>${esc(x)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
 const CHI=[[1,2.71,3.84,6.63,10.83],[2,4.61,5.99,9.21,13.82],[3,6.25,7.81,11.34,16.27],[4,7.78,9.49,13.28,18.47],[5,9.24,11.07,15.09,20.52],[6,10.64,12.59,16.81,22.46],[8,13.36,15.51,20.09,26.12],[9,14.68,16.92,21.67,27.88],[10,15.99,18.31,23.21,29.59],[12,18.55,21.03,26.22,32.91],[16,23.54,26.30,32.00,39.25],[20,28.41,31.41,37.57,45.31]];
@@ -220,9 +221,9 @@ function answer(oi){
   const ps=w.querySelectorAll("p");ps[0].textContent="Why it's right: "+q.e;if(!ok)ps[1].textContent="Why your choice was wrong: "+q.w[oi-1];
   $("#next").focus();
 }
-function saveLast(res){const g={};res.forEach(r=>{const k=r.q.t+"|"+r.q.l;const x=g[k]||(g[k]={n:0,ok:0});x.n++;if(r.ok)x.ok++});META.last=META.last||{};for(const k in g){const [t,l]=k.split("|");(META.last[t]=META.last[t]||{})[l]=Math.round(100*g[k].ok/g[k].n)}persistMeta()}
+function saveLast(res,top,weak){if(weak)return;const g={};res.forEach(r=>{const k=r.q.t+"|"+top[r.q.t];const x=g[k]||(g[k]={n:0,ok:0});x.n++;if(r.ok)x.ok++});META.last=META.last||{};for(const k in g){const [t,l]=k.split("|");(META.last[t]=META.last[t]||{})[l]=Math.round(100*g[k].ok/g[k].n)}persistMeta()}
 function renderResults(){
-  view="results";const ups=checkUnlocks(cur.res);saveLast(cur.res);const score=cur.res.filter(r=>r.ok).length,hints=cur.res.reduce((a,r)=>a+r.hints,0);
+  view="results";const weak=cur.kind==="weak";const ups=checkUnlocks(cur.res,cur.top,weak);saveLast(cur.res,cur.top,weak);const score=cur.res.filter(r=>r.ok).length,hints=cur.res.reduce((a,r)=>a+r.hints,0);
   const miss=cur.res.filter(r=>!r.ok||r.hints);
   app.innerHTML=`<div class="up"><div class="card paper"><p class="meta">Round complete</p><div class="big">${score}<span style="font-size:.45em">/${cur.qs.length}</span></div>
   <p>${hints?`${hints} hint${hints>1?"s":""} used. `:"No hints used. "}${score===cur.qs.length&&!hints?"A clean sheet.":score>=7?"Good round.":"These will come back soon, which is how they stick."}</p>

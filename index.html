@@ -167,11 +167,11 @@ function renderHome(){
   <p class="sub">${m} of ${total} questions mastered. Your progress is saved in this browser on this device only.</p>
   ${Object.keys(TRACKS).map(t=>{const u=unlocked(t);return `<section class="card paper track">
     <div class="row"><h2>${esc(TRACKS[t])}</h2><span class="meta">Level ${u}: ${esc(LEVELS[u-1])}</span></div>
-    <div class="lv">${[1,2,3,4].map(l=>{const s=levelStats(t,l);const pct=s.n?Math.round(100*s.m/s.n):0;return `<div class="${l<=u?"on":"lock"}" title="${s.m} of ${s.n} mastered">L${l} ${l<=u?pct+"%":"locked"}<i style="width:${pct}%"></i></div>`}).join("")}</div>
+    <div class="lv">${[1,2,3,4].map(l=>{const s=levelStats(t,l);const lp=((META.last||{})[t]||{})[l];const has=typeof lp==="number";return `<div class="${l<=u?"on":"lock"}" title="Last round at this level: ${has?lp+"% right":"not played yet"}. ${s.m} of ${s.n} mastered.">L${l} ${l>u?"locked":has?lp+"%":"–"}<i style="width:${has&&l<=u?lp:0}%"></i></div>`}).join("")}</div>
     <button data-play="${t}">Play ${esc(TRACKS[t].split(" ")[0])}</button></section>`}).join("")}
   <div class="btns"><button data-play="mixed">Mixed round</button><button class="ghost" data-play="weak" ${redo||BANK.some(q=>st(q.id).wrong)?"":"disabled"}>Weak spots${redo?` (${redo})`:""}</button></div>
   <div class="btns" style="margin-top:10px"><button class="ghost" data-go="progress">Progress</button><button class="ghost" data-go="errors">Error log</button></div>
-  <p class="meta" style="margin-top:18px">A question counts as mastered when you get it right without a hint on two different days. The next level unlocks when you get 90% of a round's questions at your level right with no hints used, or all of them right using no more than 2 hints in total. About three questions in each round go back over earlier levels, mastered questions and anything you recently missed.</p>
+  <p class="meta" style="margin-top:18px">The % on each level is your score on that level in your most recent round. A question counts as mastered when you get it right without a hint on two different days. The next level unlocks when you get 90% of a round's questions at your level right with no hints used, or all of them right using no more than 2 hints in total. About three questions in each round go back over earlier levels, mastered questions and anything you recently missed.</p>
   <p class="meta">An unofficial revision aid made by a fellow MY465 student. It is not produced or endorsed by LSE; check anything doubtful against the course materials.</p></div>`;
 }
 function start(kind){
@@ -208,8 +208,9 @@ function answer(oi){
   const ps=w.querySelectorAll("p");ps[0].textContent="Why it's right: "+q.e;if(!ok)ps[1].textContent="Why your choice was wrong: "+q.w[oi-1];
   $("#next").focus();
 }
+function saveLast(res){const g={};res.forEach(r=>{const k=r.q.t+"|"+r.q.l;const x=g[k]||(g[k]={n:0,ok:0});x.n++;if(r.ok)x.ok++});META.last=META.last||{};for(const k in g){const [t,l]=k.split("|");(META.last[t]=META.last[t]||{})[l]=Math.round(100*g[k].ok/g[k].n)}persistMeta()}
 function renderResults(){
-  view="results";const ups=checkUnlocks(cur.res);const score=cur.res.filter(r=>r.ok).length,hints=cur.res.reduce((a,r)=>a+r.hints,0);
+  view="results";const ups=checkUnlocks(cur.res);saveLast(cur.res);const score=cur.res.filter(r=>r.ok).length,hints=cur.res.reduce((a,r)=>a+r.hints,0);
   const miss=cur.res.filter(r=>!r.ok||r.hints);
   app.innerHTML=`<div class="up"><div class="card paper"><p class="meta">Round complete</p><div class="big">${score}<span style="font-size:.45em">/${cur.qs.length}</span></div>
   <p>${hints?`${hints} hint${hints>1?"s":""} used. `:"No hints used. "}${score===cur.qs.length&&!hints?"A clean sheet.":score>=7?"Good round.":"These will come back soon, which is how they stick."}</p>

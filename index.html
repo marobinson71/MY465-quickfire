@@ -128,7 +128,7 @@ const st=id=>ITEMS[id]||{};
 const isM=id=>st(id).st==="mastered";
 function levelStats(t,l){const qs=BANK.filter(q=>q.t===t&&q.l===l);const m=qs.filter(q=>isM(q.id)).length;const seen=qs.filter(q=>st(q.id).seen).length;return{n:qs.length,m,seen,learning:seen-m}}
 function unlocked(t){return META.unlocked[t]||1}
-function levelPass(rs){const n=rs.length;if(!n)return false;const clean=rs.filter(r=>r.ok&&!r.hints).length,right=rs.filter(r=>r.ok).length,taps=rs.reduce((a,r)=>a+(r.hints||0),0);return clean/n>=0.9||(right===n&&taps<=2)}
+function levelPass(rs){const n=rs.length;if(!n)return false;const clean=rs.filter(r=>r.ok&&!r.hints).length,right=rs.filter(r=>r.ok).length,taps=rs.reduce((a,r)=>a+(r.hints||0),0);return (taps===0&&right/n>=0.9)||(right===n&&taps<=2)}
 function checkUnlocks(res){const ups=[];for(const t in TRACKS){let u=unlocked(t);while(u<4){const lvQs=BANK.filter(q=>q.t===t&&q.l===u);
     const inRound=(res||[]).filter(r=>r.q.t===t&&r.q.l===u).map(r=>({ok:r.ok,hints:r.hints}));
     const roundPass=inRound.length>=5&&levelPass(inRound);
@@ -171,7 +171,7 @@ function renderHome(){
     <button data-play="${t}">Play ${esc(TRACKS[t].split(" ")[0])}</button></section>`}).join("")}
   <div class="btns"><button data-play="mixed">Mixed round</button><button class="ghost" data-play="weak" ${redo||BANK.some(q=>st(q.id).wrong)?"":"disabled"}>Weak spots${redo?` (${redo})`:""}</button></div>
   <div class="btns" style="margin-top:10px"><button class="ghost" data-go="progress">Progress</button><button class="ghost" data-go="errors">Error log</button></div>
-  <p class="meta" style="margin-top:18px">A question counts as mastered when you get it right without a hint on two different days. The next level unlocks when you get 90% of a round's questions at your level right without hints, or all of them right using no more than 2 hints in total. About three questions in each round go back over earlier levels, mastered questions and anything you recently missed.</p>
+  <p class="meta" style="margin-top:18px">A question counts as mastered when you get it right without a hint on two different days. The next level unlocks when you get 90% of a round's questions at your level right with no hints used, or all of them right using no more than 2 hints in total. About three questions in each round go back over earlier levels, mastered questions and anything you recently missed.</p>
   <p class="meta">An unofficial revision aid made by a fellow MY465 student. It is not produced or endorsed by LSE; check anything doubtful against the course materials.</p></div>`;
 }
 function start(kind){

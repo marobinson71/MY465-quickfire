@@ -169,9 +169,9 @@ let view="home",cur=null;
 function daysLeft(){return Math.max(0,Math.ceil((EXAM-new Date())/864e5))}
 function renderHome(){
   view="home";cur=null;
-  const total=BANK.length,m=BANK.filter(q=>isM(q.id)).length,redo=BANK.filter(q=>st(q.id).redo).length;
+  const total=BANK.length,m=BANK.filter(q=>isM(q.id)).length,ans=BANK.filter(q=>st(q.id).seen).length,redo=BANK.filter(q=>st(q.id).redo).length;
   app.innerHTML=`<div class="up"><h1>Five minutes, <mark>ten questions</mark>.</h1>
-  <p class="sub">${m} of ${total} questions mastered. Your progress is saved in this browser on this device only.</p>
+  <p class="sub">${ans} of ${total} questions answered so far, ${m} mastered (right without a hint on two different days). Your progress is saved in this browser on this device only.</p>
   ${Object.keys(TRACKS).map(t=>{const u=unlocked(t);return `<section class="card paper track">
     <div class="row"><h2>${esc(TRACKS[t])}</h2><span class="meta">Level ${u}: ${esc(LEVELS[u-1])}</span></div>
     <div class="lv">${[1,2,3,4].map(l=>{const s=levelStats(t,l);const lp=((META.last||{})[t]||{})[l];const has=typeof lp==="number";return `<div class="${l<=u?"on":"lock"}" title="Last round at this level: ${has?lp+"% right":"not played yet"}. ${s.m} of ${s.n} mastered.">L${l} ${l>u?"locked":(has?lp:0)+"%"}<i style="width:${has&&l<=u?lp:0}%"></i></div>`}).join("")}</div>

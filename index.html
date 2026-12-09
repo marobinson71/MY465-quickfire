@@ -71,6 +71,12 @@ button:disabled{opacity:.5;cursor:default}
 select{font:inherit;min-height:44px;border-radius:10px;border:2px solid var(--rule);background:var(--card);color:var(--ink);padding:6px 10px}
 .up{animation:up .35s ease-out}@keyframes up{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.up{animation:none}.toast{transition:none}}
+.xt{margin:0 0 16px;overflow-x:auto}.xt table{border-collapse:collapse;font:14px/1.4 ui-monospace,Menlo,Consolas,monospace;min-width:100%}
+.xt caption{text-align:left;font:700 13px "Atkinson Hyperlegible",sans-serif;color:var(--mute);padding-bottom:4px}
+.xt th,.xt td{border-bottom:1px solid var(--rule);padding:5px 8px;text-align:right;white-space:nowrap}.xt th:first-child,.xt td:first-child{text-align:left;white-space:normal}
+.xt thead th{border-bottom:2px solid var(--ink)}
+details.tb{margin-top:12px;border:1px solid var(--rule);border-radius:10px;padding:0 12px}details.tb summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700}
+details.tb .xt{margin:4px 0 12px}
 </style>
 </head>
 <body>
@@ -180,15 +186,21 @@ function start(kind){
   if(!qs.length){toast("Nothing to practise there yet");return}
   cur={kind,qs,ids:qs.map(q=>q.id),i:0,res:[],before:JSON.stringify(META.unlocked)};renderQ();
 }
+const TAB=(c,h,r)=>`<div class="xt"><table><caption>${esc(c)}</caption><thead><tr>${h.map(x=>`<th>${esc(x)}</th>`).join("")}</tr></thead><tbody>${r.map(row=>`<tr>${row.map(x=>`<td>${esc(x)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+const CHI=[[1,2.71,3.84,6.63,10.83],[2,4.61,5.99,9.21,13.82],[3,6.25,7.81,11.34,16.27],[4,7.78,9.49,13.28,18.47],[5,9.24,11.07,15.09,20.52],[6,10.64,12.59,16.81,22.46],[8,13.36,15.51,20.09,26.12],[9,14.68,16.92,21.67,27.88],[10,15.99,18.31,23.21,29.59],[12,18.55,21.03,26.22,32.91],[16,23.54,26.30,32.00,39.25],[20,28.41,31.41,37.57,45.31]];
+const TT=[[10,1.812,2.228,3.169,4.587],[20,1.725,2.086,2.845,3.850],[30,1.697,2.042,2.750,3.646],[40,1.684,2.021,2.704,3.551],[60,1.671,2.000,2.660,3.460],[80,1.664,1.990,2.639,3.416],[120,1.658,1.980,2.617,3.373],["Large / z",1.645,1.960,2.576,3.291]];
+const fx=n=>typeof n==="number"?n.toFixed(2):n;const fx3=n=>typeof n==="number"&&n<10?n.toFixed(3):String(n);
+const TABLES=`<details class="tb"><summary>Tables (critical values)</summary>${TAB("χ²: reject H₀ at a level if χ² is above the value",["df","10%","5%","1%","0.1%"],CHI.map(r=>[r[0],...r.slice(1).map(fx)]))}${TAB("t and z, two-sided: reject if |t| or |z| is above the value. df not listed? Use the next smaller df.",["df","10%","5%","1%","0.1%"],TT.map(r=>[r[0],...r.slice(1).map(fx3)]))}</details>`;
 function renderQ(){
   view="round";const q=cur.qs[cur.i];cur.hints=0;cur.done=false;
   cur.order=shuffle([0,1,2,3]);
   app.innerHTML=`<div class="up"><div class="tally">${cur.qs.map((_,i)=>`<span class="${i<cur.i?(cur.res[i].ok?"ok":"bad"):i===cur.i?"now":""}"></span>`).join("")}</div>
   <div class="card"><div class="tags"><span>${esc(q.t.toUpperCase())} · L${q.l}</span><span>${esc(STYLE[q.s])}</span><span>${esc(q.c)}</span></div>
   <p class="qtext">${esc(q.q)}</p>
+  ${q.x?TAB(q.x.cap,q.x.h,q.x.r):""}
   <div class="opts">${cur.order.map((oi,n)=>`<button class="opt" data-o="${oi}"><b>${"ABCD"[n]}</b><span>${esc(q.o[oi])}</span></button>`).join("")}</div>
   <div id="hints"></div><div id="why"></div>
-  <div class="btns" style="margin-top:14px"><button class="ghost" id="hintBtn">Hint (1 of 3)</button></div></div>
+  <div class="btns" style="margin-top:14px"><button class="ghost" id="hintBtn">Hint (1 of 3)</button></div>${TABLES}</div>
   <div class="btns"><button class="link" data-go="home">Quit round</button></div></div>`;
 }
 function showHint(){
